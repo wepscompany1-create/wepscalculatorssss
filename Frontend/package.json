@@ -1,0 +1,43 @@
+{
+  "name": "@weps/calculator",
+  "version": "1.0.0",
+  "description": "Weps Shipping Calculator - A smart shipping decision tool with comprehensive calculations",
+  "type": "module",
+  "author": "WEPS Team",
+  "license": "MIT",
+  "keywords": [
+    "shipping-calculator",
+    "weps",
+    "typescript",
+    "vite",
+    "web-app",
+    "logistics",
+    "shipping"
+  ],
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mapbox/mapbox-gl-geocoder": "^4.7.2",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^2.5.1",
+    "mammoth": "^1.4.21",
+    "mapbox-gl": "^2.15.0",
+    "pdfjs-dist": "^3.9.179",
+    "tesseract.js": "^4.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.4"
+  }
+}

@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبار تقرير التكلفة المفصلة - WEPS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #f9fafb;
+      color: #0b1220;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .header h1 {
+      margin: 0 0 10px 0;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .test-controls {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    }
+
+    .test-controls h2 {
+      color: #1a237e;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .test-controls .btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.3s;
+      margin: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f58220, #ff9d46);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 130, 32, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    /* ===== Enhanced Cost Report Styles ===== */
+    .enhanced-results {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* بطاقة الملخص التنفيذي */
+    .executive-summary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .executive-summary h2 {
+      margin: 0 0 20px 0;
+      font-size: 24px;
+      font-weight: 900;
+      color: white;
+    }
+
+    .executive-summary .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .executive-summary .summary-item {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .executive-summary .summary-item .label {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 5px;
+    }
+
+    .executive-summary .summary-item .value {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    /* الجداول المفصلة */
+    .detailed-cost-table,
+    .shipping-details-table,
+    .customs-comparison-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 20px 0;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .detailed-cost-table thead,
+    .shipping-details-table thead {
+      background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+    }
+
+    .detailed-cost-table th,
+    .shipping-details-table th {
+      padding: 15px;
+      text-align: right;
+      font-weight: 600;
+      color: #495057;
+      border-bottom: 2px solid #dee2e6;
+    }
+
+    .detailed-cost-table td,
+    .shipping-details-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .total-row {
+      background: #fff8e1 !important;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* أشرطة التحليل */
+    .analysis-bars {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .analysis-item {
+      margin-bottom: 20px;
+    }
+
+    .analysis-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .analysis-bar {
+      position: relative;
+      height: 30px;
+      background: #f3f4f6;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.5s ease;
+      border-radius: 15px;
+    }
+
+    .percentage {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 600;
+      color: #374151;
+    }
+
+    /* الأقسام */
+    .cost-table-section,
+    .shipping-report-section,
+    .customs-report-section {
+      background: white;
+      padding: 25px;
+      margin: 25px 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    }
+
+    .cost-table-section h3,
+    .shipping-report-section h3,
+    .customs-report-section h3 {
+      color: #1a237e;
+      font-size: 20px;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 3px solid #f58220;
+    }
+
+    /* بطاقة المعلومات الجمركية */
+    .customs-info-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 2px solid #bae6fd;
+    }
+
+    .customs-info-card .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #bae6fd;
+    }
+
+    .customs-info-card .info-item:last-child {
+      border-bottom: none;
+    }
+
+    .customs-info-card .info-item span {
+      font-weight: 600;
+      color: #0369a1;
+    }
+
+    .customs-info-card .info-item strong {
+      color: #0c4a6e;
+    }
+
+    /* جدول المقارنة الشمال/الجنوب */
+    .customs-comparison-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .customs-comparison-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .customs-comparison-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    .customs-comparison-table tr:hover {
+      background: #e9ecef;
+    }
+
+    /* خطوات الحساب */
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: white;
+      border-right: 3px solid #e5e7eb;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .step-row.highlight {
+      background: #fff8e1;
+      border-right-color: #ffc107;
+    }
+
+    .step-row.warning {
+      background: #fff3e0;
+      border-right-color: #ff9800;
+    }
+
+    /* تنسيقات الطباعة */
+    @media print {
+      .enhanced-results {
+        max-width: none;
+        padding: 0;
+      }
+
+      .cost-table-section,
+      .shipping-report-section,
+      .customs-report-section {
+        page-break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #e9ecef;
+      }
+
+      .detailed-cost-table,
+      .shipping-details-table,
+      .customs-comparison-table {
+        page-break-inside: auto;
+      }
+
+      .detailed-cost-table tr,
+      .shipping-details-table tr {
+        page-break-inside: avoid;
+      }
+
+      .test-controls {
+        display: none;
+      }
+
+      .executive-summary {
+        background: #667eea !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .enhanced-results {
+        padding: 10px;
+      }
+
+      .executive-summary {
+        padding: 20px;
+      }
+
+      .executive-summary .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .cost-table-section,
+      .shipping-report-section,
+      .customs-report-section {
+        padding: 15px;
+      }
+
+      .detailed-cost-table,
+      .shipping-details-table,
+      .customs-comparison-table {
+        font-size: 12px;
+      }
+
+      .detailed-cost-table th,
+      .shipping-details-table th,
+      .customs-comparison-table th {
+        padding: 10px;
+      }
+
+      .detailed-cost-table td,
+      .shipping-details-table td,
+      .customs-comparison-table td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>🧪 اختبار تقرير التكلفة المفصلة</h1>
+      <p>صفحة اختبار مستقلة للتحقق من عمل جميع ميزات التقرير المحسّن</p>
+    </div>
+
+    <!-- Test Controls -->
+    <div class="test-controls">
+      <h2>⚙️ أدوات الاختبار</h2>
+      <button class="btn btn-primary" onclick="generateAirReport()">✈️ توليد تقرير شحن جوي</button>
+      <button class="btn btn-primary" onclick="generateSeaReport()">🚢 توليد تقرير شحن بحري</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ طباعة التقرير</button>
+      <button class="btn btn-secondary" onclick="downloadReport()">💾 تحميل HTML</button>
+    </div>
+
+    <!-- Report Container -->
+    <div id="reportContainer" class="enhanced-results">
+      <div style="text-align: center; padding: 60px 20px; color: #6b7280;">
+        <div style="font-size: 64px; margin-bottom: 20px;">📊</div>
+        <h2 style="color: #0b1220; margin-bottom: 10px;">اختر نوع التقرير</h2>
+        <p>اضغط على أحد الأزرار أعلاه لتوليد تقرير تجريبي</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample data for air shipping
+    const airShippingData = {
+      totalCost: 285.50,
+      breakdown: {
+        shipping: 150.00,
+        customs: 115.50,
+        valueAddedServices: 20.00,
+        total: 285.50,
+        steps: {
+          baseRate: 8.5,
+          step2_productMultiplier: 1.0,
+          step3_afterProduct: 8.5,
+          step4_routeMultiplier: 1.2,
+          step6_weightMultiplier: 1.0,
+          step8_profitMargin: 2.5,
+          step9_pricePerKg: 13.20,
+        },
+        customsBreakdown: {
+          isNorthernProvince: false,
+          finalPayableUSD: 115.50,
+          south: {
+            customsValue: 115500,
+            totalUSD: 115.50,
+            tariff: 32340,
+            salesTax: 13860,
+            vat: 13860,
+            profitTax: 13860,
+            fixedFees: 41580,
+            totalYER: 115500,
+          },
+          north: null,
+        },
+      },
+      duration: {
+        minDays: 5,
+        maxDays: 7,
+        processingDays: 2,
+        shippingDays: 5,
+      },
+      service: 'WEPS_EXPRESS_YEMEN',
+      shipmentDetails: {
+        weight: 10,
+        volume: 0,
+        parcelCount: 1,
+        origin: 'الصين',
+        destination: 'صنعاء',
+        productType: 'إلكترونيات',
+        productValue: 200,
+      },
+      customsData: {
+        cifValue: 200,
+        exchangeRates: { YER: 615, AED: 3.67 },
+        province: 'صنعاء',
+        region: 'south',
+      },
+    };
+
+    // Sample data for sea shipping
+    const seaShippingData = {
+      totalCost: 542.30,
+      breakdown: {
+        shipping: 350.00,
+        customs: 172.30,
+        valueAddedServices: 20.00,
+        total: 542.30,
+        steps: {
+          basePricePerCBM: 180,
+          totalCBMCount: 2,
+          baseTotal: 360,
+          step6_profitPercentage: 0.20,
+          profitAmount: 72,
+          totalDensitySurcharge: 0,
+        },
+        customsBreakdown: {
+          isNorthernProvince: true,
+          finalPayableUSD: 172.30,
+          south: {
+            customsValue: 86150,
+            totalUSD: 86.15,
+            tariff: 24122,
+            salesTax: 10338,
+            vat: 10338,
+            profitTax: 10338,
+            fixedFees: 31014,
+            totalYER: 86150,
+          },
+          north: {
+            customsValue: 86150,
+            marketValue: 103380,
+            totalUSD: 86.15,
+            tariffHalf: 12061,
+            salesTax: 12406,
+            vat: 12406,
+            profitTax: 10338,
+            fixedFees: 38939,
+            totalYER: 86150,
+          },
+        },
+      },
+      duration: {
+        minDays: 25,
+        maxDays: 30,
+        processingDays: 5,
+        shippingDays: 25,
+      },
+      service: 'SEA_CBM_VIA_UAE_TRUCK_YEMEN',
+      shipmentDetails: {
+        weight: 334,
+        volume: 2,
+        parcelCount: 1,
+        origin: 'الصين',
+        destination: 'صنعاء',
+        productType: 'أثاث',
+        productValue: 500,
+      },
+      customsData: {
+        cifValue: 500,
+        exchangeRates: { YER: 615, AED: 3.67 },
+        province: 'صنعاء',
+        region: 'north',
+      },
+    };
+
+    function renderExecutiveSummary(data) {
+      const { breakdown, duration } = data;
+      const customsBreakdown = breakdown.customsBreakdown;
+      
+      const shippingPercent = ((breakdown.shipping / breakdown.total) * 100).toFixed(1);
+      const customsPercent = ((breakdown.customs / breakdown.total) * 100).toFixed(1);
+      const region = customsBreakdown?.isNorthernProvince ? 'شمال + جنوب' : 'جنوب فقط';
+
+      return `
+        <div class="executive-summary">
+          <h2 style="margin: 0 0 20px 0; font-size: 24px;">📊 ملخص التكلفة الإجمالية</h2>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="label">💰 الإجمالي</div>
+              <div class="value">$${data.totalCost.toFixed(2)}</div>
+            </div>
+            <div class="summary-item">
+              <div class="label">🚢 الشحن</div>
+              <div class="value" style="font-size: 20px;">$${breakdown.shipping.toFixed(2)} (${shippingPercent}%)</div>
+            </div>
+            <div class="summary-item">
+              <div class="label">🏛️ الجمارك</div>
+              <div class="value" style="font-size: 20px;">$${breakdown.customs.toFixed(2)} (${customsPercent}%)</div>
+            </div>
+            <div class="summary-item">
+              <div class="label">⏱️ المدة</div>
+              <div class="value" style="font-size: 20px;">${duration.minDays}-${duration.maxDays} يوم</div>
+            </div>
+            <div class="summary-item">
+              <div class="label">📍 المنطقة</div>
+              <div class="value" style="font-size: 18px;">${region}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTotalCostTable(breakdown) {
+      const shippingPercent = ((breakdown.shipping / breakdown.total) * 100).toFixed(1);
+      const customsPercent = ((breakdown.customs / breakdown.total) * 100).toFixed(1);
+      const servicesPercent = ((breakdown.valueAddedServices / breakdown.total) * 100).toFixed(1);
+
+      return `
+        <div class="cost-table-section">
+          <h3>💼 جدول التكلفة الإجمالي</h3>
+          <table class="detailed-cost-table">
+            <thead>
+              <tr>
+                <th>البند</th>
+                <th>القيمة ($)</th>
+                <th>النسبة المئوية</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>🚢 تكلفة الشحن</td>
+                <td>$${breakdown.shipping.toFixed(2)}</td>
+                <td>${shippingPercent}%</td>
+                <td>التكلفة الأساسية للشحن</td>
+              </tr>
+              <tr>
+                <td>🏛️ الجمارك</td>
+                <td>$${breakdown.customs.toFixed(2)}</td>
+                <td>${customsPercent}%</td>
+                <td>${breakdown.customsBreakdown?.isNorthernProvince ? 'شمال + جنوب' : 'جنوب فقط'}</td>
+              </tr>
+              <tr>
+                <td>📦 الخدمات الإضافية</td>
+                <td>$${breakdown.valueAddedServices.toFixed(2)}</td>
+                <td>${servicesPercent}%</td>
+                <td>-</td>
+              </tr>
+              <tr class="total-row">
+                <td>💵 الإجمالي</td>
+                <td>$${breakdown.total.toFixed(2)}</td>
+                <td>100%</td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCostAnalysis(breakdown) {
+      const items = [
+        { name: 'الشحن', value: breakdown.shipping, icon: '🚢', color: '#3b82f6' },
+        { name: 'الجمارك', value: breakdown.customs, icon: '🏛️', color: '#ef4444' },
+        { name: 'الخدمات', value: breakdown.valueAddedServices, icon: '📦', color: '#10b981' },
+      ];
+
+      return `
+        <div class="cost-analysis-section" style="margin-bottom: 30px;">
+          <h3 style="color: #1a237e; font-size: 20px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 3px solid #f58220;">📊 تحليل التكلفة</h3>
+          <div class="analysis-bars">
+            ${items.map(item => {
+              const percentage = ((item.value / breakdown.total) * 100).toFixed(1);
+              return `
+                <div class="analysis-item">
+                  <div class="analysis-label">
+                    <span>${item.icon} ${item.name}</span>
+                    <span>$${item.value.toFixed(2)}</span>
+                  </div>
+                  <div class="analysis-bar">
+                    <div class="bar-fill" style="width: ${percentage}%; background: ${item.color};"></div>
+                    <span class="percentage">${percentage}%</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShippingReport(data) {
+      const { breakdown, service, shipmentDetails } = data;
+      const isSea = service.includes('SEA') || service.includes('CBM');
+      const serviceName = isSea ? 'بحر (م³) عبر الإمارات' : 'ويبس اكسبريس';
+      const steps = breakdown.steps;
+
+      return `
+        <div class="shipping-report-section">
+          <h3>🚢 تفاصيل الشحن - ${serviceName}</h3>
+          
+          <div style="background: #f9fafb; padding: 16px; border-radius: 8px; margin: 16px 0;">
+            <h4 style="margin: 0 0 12px 0; color: #1a237e; font-size: 16px;">📊 معلومات الشحنة</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+              <div><strong>الوزن:</strong> ${shipmentDetails.weight} كجم</div>
+              <div><strong>الحجم:</strong> ${shipmentDetails.volume} م³</div>
+              <div><strong>المنشأ:</strong> ${shipmentDetails.origin}</div>
+              <div><strong>الوجهة:</strong> ${shipmentDetails.destination}</div>
+            </div>
+          </div>
+          
+          <table class="shipping-details-table">
+            <thead>
+              <tr>
+                <th style="width: 60px;">الخطوة</th>
+                <th>البيان</th>
+                <th>القيمة</th>
+                <th>التفصيل</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${renderShippingStepsRows(steps, isSea)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderShippingStepsRows(steps, isSea) {
+      let html = '';
+      let stepNumber = 1;
+
+      if (isSea) {
+        if (steps.basePricePerCBM !== undefined) {
+          html += renderStepRow(stepNumber++, 'سعر CBM الأساسي', `$${steps.basePricePerCBM.toFixed(2)}/CBM`, 'السعر الأساسي قبل المضاعفات');
+        }
+        if (steps.totalCBMCount !== undefined) {
+          html += renderStepRow(stepNumber++, 'إجمالي CBM', `${steps.totalCBMCount.toFixed(2)} CBM`, 'حجم الشحنة الإجمالي');
+        }
+        if (steps.baseTotal !== undefined) {
+          html += renderStepRow(stepNumber++, 'المبلغ الأساسي', `$${steps.baseTotal.toFixed(2)}`, 'سعر CBM × العدد');
+        }
+        if (steps.step6_profitPercentage !== undefined) {
+          html += renderStepRow(stepNumber++, 'هامش الربح', `${(steps.step6_profitPercentage * 100).toFixed(0)}%`, 'هامش ربح WEPS');
+        }
+        if (steps.profitAmount !== undefined) {
+          html += renderStepRow(stepNumber++, 'قيمة الربح', `$${steps.profitAmount.toFixed(2)}`, 'المبلغ المضاف كربح');
+        }
+      } else {
+        if (steps.baseRate !== undefined) {
+          html += renderStepRow(stepNumber++, 'سعر الأساس', `$${steps.baseRate.toFixed(2)}/كجم`, 'سعر الشحن الأساسي');
+        }
+        if (steps.step2_productMultiplier !== undefined) {
+          html += renderStepRow(stepNumber++, 'مضاعف المنتج', `×${steps.step2_productMultiplier.toFixed(2)}`, 'مضاعف نوع البضاعة');
+        }
+        if (steps.step3_afterProduct !== undefined) {
+          html += renderStepRow(stepNumber++, 'بعد مضاعف المنتج', `$${steps.step3_afterProduct.toFixed(2)}/كجم`, 'السعر بعد تطبيق مضاعف المنتج');
+        }
+        if (steps.step4_routeMultiplier !== undefined) {
+          html += renderStepRow(stepNumber++, 'مضاعف المسار', `×${steps.step4_routeMultiplier.toFixed(2)}`, 'مضاعف المسار الجغرافي');
+        }
+        if (steps.step9_pricePerKg !== undefined) {
+          html += renderStepRow(stepNumber++, 'السعر النهائي/كجم', `$${steps.step9_pricePerKg.toFixed(2)}`, 'السعر بعد كل التعديلات', true);
+        }
+      }
+
+      return html;
+    }
+
+    function renderStepRow(step, label, value, detail, highlight = false) {
+      return `
+        <tr ${highlight ? 'style="background: #fff8e1;"' : ''}>
+          <td style="text-align: center; font-weight: 600;">${step}</td>
+          <td>${label}</td>
+          <td style="font-weight: 600; color: #1a237e;">${value}</td>
+          <td style="color: #6b7280; font-size: 13px;">${detail}</td>
+        </tr>
+      `;
+    }
+
+    function renderCustomsReport(data) {
+      const customs = data.breakdown.customsBreakdown;
+
+      return `
+        <div class="customs-report-section">
+          <h3>🏛️ تقرير الجمارك التفصيلي</h3>
+          
+          <!-- معلومات أساسية -->
+          <div class="customs-info-card">
+            <div class="info-item">
+              <span>المنطقة:</span>
+              <strong>${customs.isNorthernProvince ? 'شمال + جنوب' : 'جنوب فقط'}</strong>
+            </div>
+            <div class="info-item">
+              <span>المبلغ النهائي:</span>
+              <strong>$${customs.finalPayableUSD.toFixed(2)}</strong>
+            </div>
+            <div class="info-item">
+              <span>قيمة CIF:</span>
+              <strong>$${data.customsData.cifValue.toFixed(2)}</strong>
+            </div>
+          </div>
+          
+          <!-- جدول المقارنة الشمال/الجنوب -->
+          ${renderCustomsComparisonTable(customs)}
+          
+          <!-- جدول تفاصيل الرسوم -->
+          ${renderFeesBreakdownTable(customs)}
+        </div>
+      `;
+    }
+
+    function renderCustomsComparisonTable(customs) {
+      return `
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin: 0 0 12px 0; color: #075985; font-size: 16px;">القيم المرجعية</h4>
+          <table class="customs-comparison-table">
+            <thead>
+              <tr>
+                <th style="padding: 10px; text-align: right;">البيان</th>
+                <th style="padding: 10px; text-align: right;">الجنوب</th>
+                ${customs.north ? '<th style="padding: 10px; text-align: right;">الشمال</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 10px;">القيمة الجمركية (ريال)</td>
+                <td style="padding: 10px;">${customs.south.customsValue.toLocaleString('ar-YE')}</td>
+                ${customs.north ? `<td style="padding: 10px;">${customs.north.customsValue.toLocaleString('ar-YE')}</td>` : ''}
+              </tr>
+              ${customs.north ? `
+              <tr>
+                <td style="padding: 10px;">القيمة السوقية (ريال)</td>
+                <td style="padding: 10px;">-</td>
+                <td style="padding: 10px;">${customs.north.marketValue.toLocaleString('ar-YE')}</td>
+              </tr>
+              ` : ''}
+              <tr style="background: #f0f9ff; font-weight: 600;">
+                <td style="padding: 10px;">الإجمالي (دولار)</td>
+                <td style="padding: 10px;">$${customs.south.totalUSD.toFixed(2)}</td>
+                ${customs.north ? `<td style="padding: 10px;">$${customs.north.totalUSD.toFixed(2)}</td>` : ''}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderFeesBreakdownTable(customs) {
+      return `
+        <div style="margin-bottom: 20px;">
+          <h4 style="margin: 0 0 12px 0; color: #075985; font-size: 16px;">تحليل الرسوم (ريال يمني)</h4>
+          <table class="customs-comparison-table">
+            <thead>
+              <tr>
+                <th style="padding: 10px; text-align: right;">البيان</th>
+                <th style="padding: 10px; text-align: right;">الجنوب</th>
+                ${customs.north ? '<th style="padding: 10px; text-align: right;">الشمال</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 10px;">التعرفة الجمركية</td>
+                <td style="padding: 10px;">${customs.south.tariff.toLocaleString('ar-YE')}</td>
+                ${customs.north ? `<td style="padding: 10px;">${customs.north.tariffHalf.toLocaleString('ar-YE')}</td>` : ''}
+              </tr>
+              <tr>
+                <td style="padding: 10px;">ضريبة المبيعات</td>
+                <td style="padding: 10px;">${customs.south.salesTax.toLocaleString('ar-YE')}</td>
+                ${customs.north ? `<td style="padding: 10px;">${customs.north.salesTax.toLocaleString('ar-YE')}</td>` : ''}
+              </tr>
+              <tr style="background: #f0f9ff; font-weight: 600;">
+                <td style="padding: 10px;">الإجمالي</td>
+                <td style="padding: 10px;">${customs.south.totalYER.toLocaleString('ar-YE')}</td>
+                ${customs.north ? `<td style="padding: 10px;">${customs.north.totalYER.toLocaleString('ar-YE')}</td>` : ''}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function generateAirReport() {
+      const container = document.getElementById('reportContainer');
+      container.innerHTML = `
+        ${renderExecutiveSummary(airShippingData)}
+        ${renderTotalCostTable(airShippingData.breakdown)}
+        ${renderCostAnalysis(airShippingData.breakdown)}
+        ${renderShippingReport(airShippingData)}
+        ${renderCustomsReport(airShippingData)}
+      `;
+    }
+
+    function generateSeaReport() {
+      const container = document.getElementById('reportContainer');
+      container.innerHTML = `
+        ${renderExecutiveSummary(seaShippingData)}
+        ${renderTotalCostTable(seaShippingData.breakdown)}
+        ${renderCostAnalysis(seaShippingData.breakdown)}
+        ${renderShippingReport(seaShippingData)}
+        ${renderCustomsReport(seaShippingData)}
+      `;
+    }
+
+    function downloadReport() {
+      const reportContent = document.getElementById('reportContainer').innerHTML;
+      const html = `
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8">
+          <title>تقرير تكلفة شحن ويبس</title>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+          <style>
+            body {
+              font-family: 'Cairo', Arial, sans-serif;
+              direction: rtl;
+              padding: 20px;
+              margin: 0;
+              background: white;
+            }
+            /* All the styles from the page... */
+            ${document.querySelector('style').textContent}
+          </style>
+        </head>
+        <body>
+          ${reportContent}
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `weps-cost-report-${Date.now()}.html`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Auto-generate air report on load
+    window.addEventListener('load', () => {
+      generateAirReport();
+    });
+  </script>
+</body>
+</html>

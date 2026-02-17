@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الجمارك - WEPS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            color: #1a237e;
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #424242;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+
+        .form-group input[readonly] {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #f58220 0%, #e65100 100%);
+            color: white;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 130, 32, 0.3);
+        }
+
+        .results {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .results h3 {
+            color: #1a237e;
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card h4 {
+            color: #283593;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #616161;
+            font-size: 14px;
+        }
+
+        .result-value {
+            color: #1a237e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .result-total {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .result-total .result-value {
+            font-size: 24px;
+            color: #e65100;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        table th,
+        table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: right;
+        }
+
+        table th {
+            background: #e0e0e0;
+            color: #1a237e;
+            font-weight: 600;
+        }
+
+        table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-south {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-north {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ حاسبة الجمارك التشغيلية</h1>
+            <p>نظام حساب الجمارك للشمال والجنوب</p>
+        </div>
+
+        <div class="content">
+            <!-- Exchange Rates Section -->
+            <div class="form-section">
+                <h3>💱 أسعار الصرف</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>سعر الصرف الجمركي - شمال (ريال/دولار)</label>
+                        <input type="number" id="customsFxNorth" value="600" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر الصرف الجمركي - جنوب (ريال/دولار)</label>
+                        <input type="number" id="customsFxSouth" value="530" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر السوق - شمال (ريال/دولار)</label>
+                        <input type="number" id="avgFxRate" value="650" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>سعر السوق - جنوب (ريال/دولار)</label>
+                        <input type="number" id="southMarketFx" value="560" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Details Section -->
+            <div class="form-section">
+                <h3>📦 تفاصيل البضاعة</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>قيمة البضاعة CIF (دولار)</label>
+                        <input type="number" id="cifValue" value="1000" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>نوع البضاعة</label>
+                        <select id="commodityType">
+                            <option value="electronics">إلكترونيات</option>
+                            <option value="clothing">ملابس ومنسوجات</option>
+                            <option value="food">أطعمة ومشروبات</option>
+                            <option value="machinery">آلات ومعدات</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tax Rates Section -->
+            <div class="form-section">
+                <h3>📊 معدلات الضرائب (%)</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>التعرفة الجمركية - جنوب (%)</label>
+                        <input type="number" id="tariffSouth" value="5" min="0" max="100" step="0.1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>التعرفة الجمركية - شمال (%)</label>
+                        <input type="number" id="tariffNorth" value="5" min="0" max="100" step="0.1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>ضريبة المبيعات (%)</label>
+                        <input type="number" id="salesTax" value="5" min="0" max="100" step="0.1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>ضريبة القيمة المضافة (%)</label>
+                        <input type="number" id="vat" value="5" min="0" max="100" step="0.1" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>ضريبة الأرباح (%)</label>
+                        <input type="number" id="profitTax" value="1" min="0" max="100" step="0.1" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Destination Section -->
+            <div class="form-section">
+                <h3>📍 الوجهة</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>المحافظة / المدينة</label>
+                        <select id="destinationProvince">
+                            <option value="عدن">عدن (جنوب)</option>
+                            <option value="لحج">لحج (جنوب)</option>
+                            <option value="أبين">أبين (جنوب)</option>
+                            <option value="حضرموت">حضرموت (جنوب)</option>
+                            <option value="شبوة">شبوة (جنوب)</option>
+                            <option value="صنعاء">صنعاء (شمال)</option>
+                            <option value="الحديدة">الحديدة (شمال)</option>
+                            <option value="تعز">تعز (شمال)</option>
+                            <option value="إب">إب (شمال)</option>
+                            <option value="ذمار">ذمار (شمال)</option>
+                            <option value="مأرب">مأرب (شمال)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button class="btn-calculate" onclick="calculateCustoms()">
+                    احسب الجمارك
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="results hidden">
+                <h3>📋 نتائج الحساب</h3>
+
+                <!-- Final Result Card -->
+                <div class="result-card">
+                    <div class="result-total">
+                        <div class="result-label">المبلغ النهائي المستحق</div>
+                        <div class="result-value" id="finalAmount">$0.00</div>
+                        <div id="regionBadge" class="badge"></div>
+                    </div>
+                </div>
+
+                <!-- South Customs -->
+                <div class="result-card">
+                    <h4>🏛️ جمارك الجنوب</h4>
+                    <table id="southTable">
+                        <thead>
+                            <tr>
+                                <th>البيان</th>
+                                <th>القيمة (ريال)</th>
+                                <th>القيمة (دولار)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="southTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- North Customs (if applicable) -->
+                <div id="northCard" class="result-card hidden">
+                    <h4>🏛️ جمارك الشمال</h4>
+                    <table id="northTable">
+                        <thead>
+                            <tr>
+                                <th>البيان</th>
+                                <th>القيمة (ريال)</th>
+                                <th>القيمة (دولار)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="northTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tax rates by commodity type
+        const taxRatesByCommodity = {
+            electronics: { tariffSouth: 5, tariffNorth: 5, salesTax: 5, vat: 5, profitTax: 1 },
+            clothing: { tariffSouth: 5, tariffNorth: 5, salesTax: 5, vat: 5, profitTax: 1 },
+            food: { tariffSouth: 5, tariffNorth: 5, salesTax: 5, vat: 5, profitTax: 1 },
+            machinery: { tariffSouth: 5, tariffNorth: 5, salesTax: 5, vat: 5, profitTax: 1 },
+            other: { tariffSouth: 5, tariffNorth: 5, salesTax: 5, vat: 5, profitTax: 1 },
+        };
+
+        // Northern provinces
+        const northernProvinces = ['صنعاء', 'الحديدة', 'تعز', 'إب', 'ذمار', 'مأرب', 'عمران', 'صعدة', 'حجة', 'المحويت', 'ريمة', 'البيضاء', 'الجوف', 'أمانة العاصمة'];
+
+        // Update tax rates when commodity changes
+        document.getElementById('commodityType').addEventListener('change', updateTaxRates);
+
+        function updateTaxRates() {
+            const commodity = document.getElementById('commodityType').value;
+            const rates = taxRatesByCommodity[commodity] || taxRatesByCommodity.other;
+
+            document.getElementById('tariffSouth').value = rates.tariffSouth;
+            document.getElementById('tariffNorth').value = rates.tariffNorth;
+            document.getElementById('salesTax').value = rates.salesTax;
+            document.getElementById('vat').value = rates.vat;
+            document.getElementById('profitTax').value = rates.profitTax;
+        }
+
+        // Initialize tax rates on page load
+        updateTaxRates();
+
+        function calculateCustoms() {
+            // Get input values
+            const cifUsd = parseFloat(document.getElementById('cifValue').value);
+            const customsFxNorth = parseFloat(document.getElementById('customsFxNorth').value);
+            const customsFxSouth = parseFloat(document.getElementById('customsFxSouth').value);
+            const avgFxRate = parseFloat(document.getElementById('avgFxRate').value);
+            const southMarketFx = parseFloat(document.getElementById('southMarketFx').value);
+            const destinationProvince = document.getElementById('destinationProvince').value;
+
+            const tariffSouth = parseFloat(document.getElementById('tariffSouth').value);
+            const tariffNorth = parseFloat(document.getElementById('tariffNorth').value);
+            const salesTaxRate = parseFloat(document.getElementById('salesTax').value);
+            const vatRate = parseFloat(document.getElementById('vat').value);
+            const profitTaxRate = parseFloat(document.getElementById('profitTax').value);
+
+            // Calculate South Customs
+            const southCustomsValue = cifUsd * customsFxSouth;
+            const southTariff = southCustomsValue * (tariffSouth / 100);
+            const southTaxable = southCustomsValue + southTariff;
+            const southSalesTax = southTaxable * (salesTaxRate / 100);
+            const southVat = southTaxable * (vatRate / 100);
+            const southProfitTax = southTaxable * (profitTaxRate / 100);
+            const southFixedFees = southCustomsValue * 0.02;
+            const southTotalYER = southTariff + southSalesTax + southVat + southProfitTax + southFixedFees;
+            const southTotalUSD = southTotalYER / southMarketFx;
+
+            // Check if destination is in the north
+            const isNorthern = northernProvinces.includes(destinationProvince);
+            let northTotalUSD = 0;
+
+            // Calculate North Customs if needed
+            if (isNorthern) {
+                const northCustomsValue = cifUsd * customsFxNorth;
+                const northTariffHalf = (northCustomsValue * (tariffNorth / 100)) / 2;
+                const northMarketValue = cifUsd * avgFxRate;
+                const northFullTariffForTax = northCustomsValue * (tariffNorth / 100);
+                const northTaxable = northMarketValue + northFullTariffForTax;
+                const northSalesTax = northTaxable * (salesTaxRate / 100);
+                const northVat = northTaxable * (vatRate / 100);
+                const northProfitTax = northTaxable * (profitTaxRate / 100);
+                const northFixedFees = (northCustomsValue * 0.06) + 3000;
+                const northTotalYER = northTariffHalf + northSalesTax + northVat + northProfitTax + northFixedFees;
+                northTotalUSD = northTotalYER / avgFxRate;
+
+                // Render North results
+                renderNorthTable({
+                    customsValue: northCustomsValue,
+                    tariffHalf: northTariffHalf,
+                    marketValue: northMarketValue,
+                    salesTax: northSalesTax,
+                    vat: northVat,
+                    profitTax: northProfitTax,
+                    fixedFees: northFixedFees,
+                    totalYER: northTotalYER,
+                    totalUSD: northTotalUSD
+                });
+
+                document.getElementById('northCard').classList.remove('hidden');
+            } else {
+                document.getElementById('northCard').classList.add('hidden');
+            }
+
+            // Calculate final payable
+            const finalPayableUSD = southTotalUSD + northTotalUSD;
+
+            // Update final amount display
+            document.getElementById('finalAmount').textContent = `$${finalPayableUSD.toFixed(2)}`;
+            
+            const badge = document.getElementById('regionBadge');
+            if (isNorthern) {
+                badge.textContent = 'شمال + جنوب';
+                badge.className = 'badge badge-north';
+            } else {
+                badge.textContent = 'جنوب فقط';
+                badge.className = 'badge badge-south';
+            }
+
+            // Render South results
+            renderSouthTable({
+                customsValue: southCustomsValue,
+                tariff: southTariff,
+                salesTax: southSalesTax,
+                vat: southVat,
+                profitTax: southProfitTax,
+                fixedFees: southFixedFees,
+                totalYER: southTotalYER,
+                totalUSD: southTotalUSD
+            });
+
+            // Show results
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        function renderSouthTable(data) {
+            const tbody = document.getElementById('southTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>القيمة الجمركية</td>
+                    <td>${data.customsValue.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.customsValue / 530).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>التعرفة الجمركية</td>
+                    <td>${data.tariff.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.tariff / 530).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>ضريبة المبيعات</td>
+                    <td>${data.salesTax.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.salesTax / 530).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>ضريبة القيمة المضافة</td>
+                    <td>${data.vat.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.vat / 530).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>ضريبة الأرباح</td>
+                    <td>${data.profitTax.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.profitTax / 530).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>الرسوم الثابتة (2%)</td>
+                    <td>${data.fixedFees.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.fixedFees / 530).toFixed(2)}</td>
+                </tr>
+                <tr style="background: #fff8e1; font-weight: bold;">
+                    <td>الإجمالي</td>
+                    <td>${data.totalYER.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${data.totalUSD.toFixed(2)}</td>
+                </tr>
+            `;
+        }
+
+        function renderNorthTable(data) {
+            const tbody = document.getElementById('northTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>القيمة الجمركية</td>
+                    <td>${data.customsValue.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.customsValue / 600).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>القيمة السوقية</td>
+                    <td>${data.marketValue.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.marketValue / 600).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>التعرفة الجمركية (النصف)</td>
+                    <td>${data.tariffHalf.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.tariffHalf / 600).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>ضريبة المبيعات</td>
+                    <td>${data.salesTax.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.salesTax / 600).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>ضريبة القيمة المضافة</td>
+                    <td>${data.vat.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.vat / 600).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>ضريبة الأرباح</td>
+                    <td>${data.profitTax.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.profitTax / 600).toFixed(2)}</td>
+                </tr>
+                <tr>
+                    <td>الرسوم الثابتة (6% + 3000)</td>
+                    <td>${data.fixedFees.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${(data.fixedFees / 600).toFixed(2)}</td>
+                </tr>
+                <tr style="background: #ffebee; font-weight: bold;">
+                    <td>الإجمالي</td>
+                    <td>${data.totalYER.toLocaleString('ar-YE', { maximumFractionDigits: 0 })}</td>
+                    <td>$${data.totalUSD.toFixed(2)}</td>
+                </tr>
+            `;
+        }
+    </script>
+</body>
+</html>

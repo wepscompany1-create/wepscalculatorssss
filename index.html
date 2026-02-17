@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta http-equiv="refresh" content="0; url=Frontend/"/>
+  <title>حاسبة ويبس – الصفحة الرئيسية | Weps Calculator</title>
+  <link rel="canonical" href="Frontend/"/>
+  <style>
+    html, body { min-height: 100vh; margin: 0; }
+    body { 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #FFF8F1 0%, #fff 100%);
+    }
+    .redirect-message { 
+      text-align: center; 
+      padding: 32px;
+      max-width: 400px;
+    }
+    .redirect-message p { 
+      font-size: 18px; 
+      font-weight: 700; 
+      color: #0B1220; 
+      margin: 0 0 12px 0;
+    }
+    .redirect-message a { 
+      color: #F58220; 
+      text-decoration: none; 
+      font-weight: 900;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(245,130,32,0.2);
+      border-top-color: #F58220;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+  <script>window.location.replace("Frontend/" + (window.location.search || "") + (window.location.hash || ""));</script>
+</head>
+<body>
+  <div class="redirect-message">
+    <div class="spinner"></div>
+    <p>جاري التحويل إلى <a href="Frontend/">حاسبة الأسعار</a>...</p>
+  </div>
+</body>
+</html>
